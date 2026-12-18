@@ -1,0 +1,2068 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BGFL Hub — Board Game Fight League (MVP v1.0)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              obsidian: {
+                950: '#0a0a0f',
+                900: '#101018',
+                850: '#13131d',
+                800: '#1a1a28',
+                700: '#252538'
+              },
+              gold: {
+                DEFAULT: '#d4af37',
+                bright: '#f5d061',
+                dim: '#8f7422'
+              },
+              fightred: '#e11d48',
+              underdark: '#9333ea'
+            },
+            fontFamily: {
+              display: ['Oswald', 'Impact', 'Arial Narrow', 'sans-serif'],
+              sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    :root {
+      --bg-base: #0a0a0f;
+      --bg-surface: #13131d;
+      --bg-elevated: #1a1a28;
+      --border-subtle: rgba(212, 175, 55, 0.18);
+      --border-strong: rgba(212, 175, 55, 0.45);
+      --gold: #d4af37;
+      --gold-bright: #f5d061;
+      --fightred: #e11d48;
+      --underdark: #9333ea;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+    }
+
+    html, body {
+      background-color: #0a0a0f !important;
+      color: #f1f5f9 !important;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-image:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(147, 51, 234, 0.16), transparent 65%),
+        radial-gradient(ellipse 60% 35% at 88% 12%, rgba(212, 175, 55, 0.08), transparent 60%),
+        radial-gradient(ellipse 50% 30% at 10% 85%, rgba(225, 29, 72, 0.07), transparent 60%);
+      background-attachment: fixed;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    .font-display {
+      font-family: 'Oswald', Impact, 'Arial Narrow', sans-serif;
+    }
+
+    .container-hub {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    @media (min-width: 640px) {
+      .container-hub {
+        padding: 0 24px;
+      }
+    }
+
+    .surface-card {
+      background: linear-gradient(180deg, rgba(22, 22, 34, 0.94) 0%, rgba(16, 16, 25, 0.98) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.38);
+    }
+
+    .surface-card-gold {
+      background: linear-gradient(180deg, rgba(28, 24, 20, 0.92) 0%, rgba(16, 16, 24, 0.98) 100%);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(245, 208, 97, 0.14);
+    }
+
+    .surface-card-purple {
+      background: linear-gradient(135deg, rgba(36, 18, 52, 0.92) 0%, rgba(16, 16, 25, 0.98) 100%);
+      border: 1px solid rgba(147, 51, 234, 0.4);
+      border-radius: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+    }
+
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #f5d061 0%, #d4af37 55%, #b88b1e 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .site-header {
+      background: rgba(10, 10, 15, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(212, 175, 55, 0.22);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .badge-owner {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      color: #f5d061;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(19, 19, 29, 0.9);
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .status-dot.online {
+      background: #22c55e;
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.8);
+    }
+
+    .status-dot.fallback {
+      background: #f5d061;
+      box-shadow: 0 0 8px rgba(245, 208, 97, 0.65);
+    }
+
+    .status-dot.loading {
+      background: #9333ea;
+      animation: pulse-dot 1s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    .btn-refresh {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 8px;
+      border: 1px solid rgba(212, 175, 55, 0.42);
+      background: rgba(212, 175, 55, 0.12);
+      color: #f5d061;
+      cursor: pointer;
+      transition: background 0.18s, border-color 0.18s, transform 0.12s;
+    }
+
+    .btn-refresh:hover:not(:disabled) {
+      background: rgba(212, 175, 55, 0.24);
+      border-color: #f5d061;
+    }
+
+    .btn-refresh:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .spin {
+      animation: spin360 0.85s linear infinite;
+    }
+
+    @keyframes spin360 {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Tabs */
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 12px 0 0;
+      scrollbar-width: none;
+    }
+
+    .tabs-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      font-family: 'Oswald', Impact, sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 10px 16px;
+      border-radius: 10px 10px 0 0;
+      border: 1px solid transparent;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: #94a3b8;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.18s, background 0.18s, border-color 0.18s;
+    }
+
+    .tab-btn:hover {
+      color: #f1f5f9;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .tab-btn.active {
+      color: #f5d061;
+      background: rgba(212, 175, 55, 0.09);
+      border-color: rgba(212, 175, 55, 0.25);
+      border-bottom: 2px solid #d4af37;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadePanel 0.22s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadePanel {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Tables */
+    .hub-table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    table.hub-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 640px;
+      text-align: left;
+    }
+
+    table.hub-table thead th {
+      font-family: 'Oswald', Impact, sans-serif;
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #cbd5e1;
+      background: rgba(26, 26, 40, 0.95);
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    table.hub-table thead th.sortable {
+      cursor: pointer;
+      transition: color 0.15s, background 0.15s;
+    }
+
+    table.hub-table thead th.sortable:hover {
+      color: #f5d061;
+      background: rgba(212, 175, 55, 0.1);
+    }
+
+    table.hub-table tbody tr {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      transition: background 0.15s;
+    }
+
+    table.hub-table tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    table.hub-table tbody tr.clickable-row {
+      cursor: pointer;
+    }
+
+    table.hub-table tbody tr.clickable-row:hover {
+      background: rgba(212, 175, 55, 0.08);
+    }
+
+    table.hub-table tbody td {
+      padding: 12px 14px;
+      font-size: 14px;
+      vertical-align: middle;
+    }
+
+    /* Controls */
+    .hub-input, .hub-select {
+      background: #101018;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      color: #f1f5f9;
+      padding: 8px 12px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .hub-input:focus, .hub-select:focus {
+      border-color: #d4af37;
+      box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.2);
+    }
+
+    .btn-link-gold {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      background: rgba(212, 175, 55, 0.16);
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      color: #f5d061;
+      transition: background 0.15s, transform 0.12s;
+    }
+
+    .btn-link-gold:hover {
+      background: rgba(212, 175, 55, 0.28);
+    }
+
+    .btn-link-purple {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      background: rgba(147, 51, 234, 0.18);
+      border: 1px solid rgba(147, 51, 234, 0.5);
+      color: #d8b4fe;
+      transition: background 0.15s;
+    }
+
+    .btn-link-purple:hover {
+      background: rgba(147, 51, 234, 0.3);
+    }
+
+    .btn-mode {
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #101018;
+      color: #94a3b8;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-mode.active {
+      background: rgba(212, 175, 55, 0.18);
+      border-color: rgba(212, 175, 55, 0.55);
+      color: #f5d061;
+    }
+
+    .fighter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #13131d;
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+    }
+
+    .fighter-chip:hover {
+      border-color: rgba(212, 175, 55, 0.45);
+      color: #f8fafc;
+    }
+
+    .fighter-chip.selected {
+      background: rgba(212, 175, 55, 0.2);
+      border-color: #d4af37;
+      color: #f5d061;
+      box-shadow: 0 0 12px rgba(212, 175, 55, 0.18);
+    }
+
+    /* Tags & badges */
+    .odds-tag {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .tag-fav { background: rgba(34, 197, 94, 0.16); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.4); }
+    .tag-solid { background: rgba(212, 175, 55, 0.16); color: #f5d061; border: 1px solid rgba(212, 175, 55, 0.4); }
+    .tag-dog { background: rgba(249, 115, 22, 0.16); color: #fb923c; border: 1px solid rgba(249, 115, 22, 0.4); }
+    .tag-darkhorse { background: rgba(147, 51, 234, 0.2); color: #c084fc; border: 1px solid rgba(147, 51, 234, 0.45); }
+    .tag-d20 { background: rgba(225, 29, 72, 0.18); color: #fb7185; border: 1px solid rgba(225, 29, 72, 0.45); }
+    .tag-shai { background: rgba(234, 179, 8, 0.18); color: #fde047; border: 1px solid rgba(234, 179, 8, 0.5); }
+
+    .div-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .div-heavy { background: rgba(225, 29, 72, 0.16); color: #fda4af; border: 1px solid rgba(225, 29, 72, 0.35); }
+    .div-mid { background: rgba(147, 51, 234, 0.18); color: #d8b4fe; border: 1px solid rgba(147, 51, 234, 0.4); }
+    .div-light { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
+
+    /* Accordion */
+    .faq-item {
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 12px;
+      background: #13131d;
+      overflow: hidden;
+      transition: border-color 0.18s;
+    }
+
+    .faq-item.open {
+      border-color: rgba(147, 51, 234, 0.55);
+      box-shadow: 0 6px 20px rgba(147, 51, 234, 0.12);
+    }
+
+    .faq-trigger {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 18px;
+      background: transparent;
+      border: none;
+      color: #f8fafc;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .faq-trigger:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .faq-body {
+      display: none;
+      padding: 0 18px 16px;
+      color: #cbd5e1;
+      font-size: 14px;
+      line-height: 1.62;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      padding-top: 12px;
+    }
+
+    .faq-item.open .faq-body {
+      display: block;
+    }
+
+    .faq-chevron {
+      transition: transform 0.2s;
+      color: #d4af37;
+      flex-shrink: 0;
+    }
+
+    .faq-item.open .faq-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 4, 8, 0.82);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 720px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #13131d;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: 16px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+    }
+
+    .stat-tile {
+      background: rgba(10, 10, 15, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .toast-msg {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1a1a28;
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      color: #f8fafc;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      z-index: 120;
+      display: none;
+    }
+
+    .toast-msg.show {
+      display: block;
+    }
+
+    /* Fallback grid helpers in case Tailwind CDN is blocked */
+    .hub-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .hub-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .hub-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    @media (max-width: 900px) {
+      .hub-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .hub-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      .hub-grid-4, .hub-grid-3, .hub-grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body class="bg-obsidian-950 text-slate-100">
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="container-hub">
+      <div class="header-inner">
+        <div class="brand-group">
+          <!-- Minimalist Black & Gold Octagonal Championship Belt Plate SVG Logo -->
+          <svg width="78" height="48" viewBox="0 0 156 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="BGFL Championship Belt Logo" style="flex-shrink:0;">
+            <defs>
+              <linearGradient id="bgflGold" x1="0" y1="0" x2="156" y2="96" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#f5d061"/>
+                <stop offset="48%" stop-color="#d4af37"/>
+                <stop offset="100%" stop-color="#8f7422"/>
+              </linearGradient>
+              <linearGradient id="bgflGoldDark" x1="0" y1="0" x2="0" y2="96" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#f5d061"/>
+                <stop offset="100%" stop-color="#6e5614"/>
+              </linearGradient>
+              <linearGradient id="obsidianCore" x1="0" y1="0" x2="156" y2="96" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#1d1d2b"/>
+                <stop offset="100%" stop-color="#09090d"/>
+              </linearGradient>
+            </defs>
+            <!-- Left Side Wing -->
+            <path d="M6 34 L28 24 L42 24 L42 72 L28 72 L6 62 Z" fill="url(#obsidianCore)" stroke="url(#bgflGold)" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M13 39 L29 31 L36 31 L36 65 L29 65 L13 57 Z" fill="none" stroke="url(#bgflGoldDark)" stroke-width="1.2" opacity="0.7"/>
+            <circle cx="20" cy="48" r="2.2" fill="#f5d061"/>
+            <circle cx="31" cy="36" r="1.6" fill="#d4af37"/>
+            <circle cx="31" cy="60" r="1.6" fill="#d4af37"/>
+            <!-- Right Side Wing -->
+            <path d="M150 34 L128 24 L114 24 L114 72 L128 72 L150 62 Z" fill="url(#obsidianCore)" stroke="url(#bgflGold)" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M143 39 L127 31 L120 31 L120 65 L127 65 L143 57 Z" fill="none" stroke="url(#bgflGoldDark)" stroke-width="1.2" opacity="0.7"/>
+            <circle cx="136" cy="48" r="2.2" fill="#f5d061"/>
+            <circle cx="125" cy="36" r="1.6" fill="#d4af37"/>
+            <circle cx="125" cy="60" r="1.6" fill="#d4af37"/>
+            <!-- Center Beveled Octagon Plate -->
+            <polygon points="56,6 100,6 122,28 122,68 100,90 56,90 34,68 34,28" fill="url(#bgflGold)" stroke="#6e5614" stroke-width="1.5"/>
+            <polygon points="59,12 97,12 115,30 115,66 97,84 59,84 41,66 41,30" fill="url(#obsidianCore)" stroke="#f5d061" stroke-width="1.6"/>
+            <polygon points="62,17 94,17 110,33 110,63 94,79 62,79 46,63 46,33" fill="none" stroke="#d4af37" stroke-width="0.9" opacity="0.55"/>
+            <!-- Octagon Corner Rivets -->
+            <circle cx="59" cy="18" r="1.8" fill="#f5d061"/>
+            <circle cx="97" cy="18" r="1.8" fill="#f5d061"/>
+            <circle cx="109" cy="32" r="1.8" fill="#f5d061"/>
+            <circle cx="109" cy="64" r="1.8" fill="#f5d061"/>
+            <circle cx="97" cy="78" r="1.8" fill="#f5d061"/>
+            <circle cx="59" cy="78" r="1.8" fill="#f5d061"/>
+            <circle cx="47" cy="64" r="1.8" fill="#f5d061"/>
+            <circle cx="47" cy="32" r="1.8" fill="#f5d061"/>
+            <!-- Crisp Centered Monogram -->
+            <text x="78" y="55" text-anchor="middle" fill="#f5d061" font-family="Oswald, Impact, Arial Narrow, sans-serif" font-weight="700" font-size="25" letter-spacing="2.2">BGFL</text>
+            <line x1="56" y1="62" x2="100" y2="62" stroke="#d4af37" stroke-width="1.4" opacity="0.8"/>
+          </svg>
+          <div style="min-width:0;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+              <h1 class="font-display gold-gradient-text" style="margin:0; font-size:24px; line-height:1.1; letter-spacing:0.05em; font-weight:700;">
+                BOARD GAME FIGHT LEAGUE (BGFL)
+              </h1>
+              <span class="badge-owner">OWNER: DMITRY IVANOV</span>
+            </div>
+            <p style="margin:4px 0 0; font-size:12px; letter-spacing:0.12em; text-transform:uppercase; color:#94a3b8; font-weight:600;">
+              DEFEND OR VACATE. FORGE YOUR LEGACY.
+            </p>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+          <span id="statusPill" class="status-pill" title="Источник данных">
+            <span id="statusDot" class="status-dot fallback"></span>
+            <span id="statusText">Снимок от 16.12.2026</span>
+          </span>
+          <button id="refreshBtn" type="button" class="btn-refresh" aria-label="Обновить данные">
+            <svg id="refreshIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+              <path d="M16 16h5v5"/>
+            </svg>
+            <span>Обновить</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- NAVIGATION TABS -->
+      <nav class="tabs-bar" role="tablist" aria-label="Разделы BGFL Hub">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="card">Афиша</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="rating">Рейтинг и История</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="odds">Коэффициенты</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="hall">Зал славы и Достижения</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="faq">FAQ и Регламент</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="container-hub" style="padding-top:24px; padding-bottom:56px;">
+
+    <!-- QUICK SUMMARY STRIP -->
+    <section id="kpiStrip" class="hub-grid-4" style="margin-bottom:24px;"></section>
+
+    <!-- TAB 1: АФИША -->
+    <section id="panel-card" class="tab-panel active" role="tabpanel">
+      <div style="display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:12px; margin-bottom:16px;">
+        <div>
+          <h2 class="font-display" style="margin:0; font-size:26px; letter-spacing:0.04em; color:#f8fafc;">СЕТКА БОЕВ И АНОНСЫ</h2>
+          <p style="margin:4px 0 0; font-size:13px; color:#94a3b8;">Актуальная афиша титульных и рейтинговых партий (только чтение из таблицы)</p>
+        </div>
+        <a id="cardSheetLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-link-gold">
+          Открыть таблицу &rarr;
+        </a>
+      </div>
+      <div id="fightCardContainer"></div>
+    </section>
+
+    <!-- TAB 2: РЕЙТИНГ И ИСТОРИЯ -->
+    <section id="panel-rating" class="tab-panel" role="tabpanel">
+      <div style="display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:12px; margin-bottom:14px;">
+        <div>
+          <h2 class="font-display" style="margin:0; font-size:26px; letter-spacing:0.04em; color:#f8fafc;">РЕЙТИНГ P4P И ЛИДЕРБОРД</h2>
+          <p style="margin:4px 0 0; font-size:13px; color:#94a3b8;">Нажмите на заголовок столбца для сортировки или на строку бойца для карточки <strong style="color:#f5d061;">Tale of the Tape</strong></p>
+        </div>
+        <div style="font-size:12px; color:#94a3b8;" id="rosterCountLabel"></div>
+      </div>
+
+      <div class="surface-card" style="padding:14px; margin-bottom:28px;">
+        <div class="hub-table-wrap">
+          <table class="hub-table" id="leaderboardTable">
+            <thead>
+              <tr>
+                <th style="width:54px;">#</th>
+                <th>Боец</th>
+                <th class="sortable" data-sort="elo">Elo <span class="sort-ind" id="sort-elo"></span></th>
+                <th class="sortable" data-sort="games">Игры <span class="sort-ind" id="sort-games"></span></th>
+                <th class="sortable" data-sort="wins">Победы <span class="sort-ind" id="sort-wins"></span></th>
+                <th>Ничьи</th>
+                <th>Поражения</th>
+                <th class="sortable" data-sort="winrate">Винрейт % <span class="sort-ind" id="sort-winrate"></span></th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- MATCH HISTORY -->
+      <div style="display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:12px; margin-bottom:14px;">
+        <div>
+          <h2 class="font-display" style="margin:0; font-size:24px; letter-spacing:0.04em; color:#f8fafc;">ИСТОРИЯ ПАРТИЙ</h2>
+          <p style="margin:4px 0 0; font-size:13px; color:#94a3b8;">Полный лог встреч лиги с фильтрацией по дисциплине и бойцу</p>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+          <select id="filterGame" class="hub-select" aria-label="Фильтр по игре">
+            <option value="">Все игры</option>
+          </select>
+          <select id="filterPlayer" class="hub-select" aria-label="Фильтр по игроку">
+            <option value="">Все бойцы</option>
+          </select>
+          <button type="button" id="resetFiltersBtn" class="btn-mode">Сбросить</button>
+        </div>
+      </div>
+
+      <div class="surface-card" style="padding:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; font-size:13px; color:#94a3b8;">
+          <span id="historySummaryText"></span>
+        </div>
+        <div id="historyContainer" style="display:flex; flex-direction:column; gap:12px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: КОЭФФИЦИЕНТЫ -->
+    <section id="panel-odds" class="tab-panel" role="tabpanel">
+      <div style="display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:12px; margin-bottom:14px;">
+        <div>
+          <h2 class="font-display" style="margin:0; font-size:26px; letter-spacing:0.04em; color:#f8fafc;">СПРАВОЧНЫЕ КОЭФФИЦИЕНТЫ (ELO)</h2>
+          <p style="margin:4px 0 0; font-size:13px; color:#94a3b8;">Расчёт вероятности победы по логистической модели Elo (без маржи). <strong style="color:#f5d061;">Справочные коэффициенты — без ставок и денег.</strong></p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" id="oddsModeTable" class="btn-mode active">Стол 2–5 бойцов</button>
+          <button type="button" id="oddsModeFull" class="btn-mode">Весь ростер (9)</button>
+        </div>
+      </div>
+
+      <div id="oddsPickerCard" class="surface-card" style="padding:16px; margin-bottom:18px;">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
+          <span style="font-size:13px; font-weight:600; color:#e2e8f0;">Выберите от 2 до 5 участников за столом:</span>
+          <span id="selectedCountBadge" style="font-size:12px; color:#f5d061; font-weight:600;"></span>
+        </div>
+        <div id="oddsPlayerChips" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+      </div>
+
+      <div class="surface-card" style="padding:14px;">
+        <div class="hub-table-wrap">
+          <table class="hub-table">
+            <thead>
+              <tr>
+                <th>Боец</th>
+                <th>Elo</th>
+                <th>Вероятность</th>
+                <th>Коэф.</th>
+                <th>Оценка шансов</th>
+                <th style="width:180px;">Индекс силы</th>
+              </tr>
+            </thead>
+            <tbody id="oddsTableBody"></tbody>
+          </table>
+        </div>
+        <p style="margin:12px 4px 2px; font-size:12px; color:#94a3b8;">
+          Формула: вес участника <code style="color:#d8b4fe;">w<sub>i</sub> = 10<sup>(Elo<sub>i</sub> − Elo<sub>avg</sub>) / 400</sup></code>, вероятность <code style="color:#d8b4fe;">p<sub>i</sub> = w<sub>i</sub> / &Sigma;w</code>, справочный коэффициент <code style="color:#d8b4fe;">k<sub>i</sub> = 1 / p<sub>i</sub></code>. Информационный блок для фана и обсуждений — без ставок и денег.
+        </p>
+      </div>
+    </section>
+
+    <!-- TAB 4: ЗАЛ СЛАВЫ И ДОСТИЖЕНИЯ -->
+    <section id="panel-hall" class="tab-panel" role="tabpanel">
+      <div style="margin-bottom:26px;">
+        <h2 class="font-display" style="margin:0 0 4px; font-size:26px; letter-spacing:0.04em; color:#f8fafc;">ЗАЛ СЛАВЫ И ЧЕМПИОНЫ</h2>
+        <p style="margin:0 0 14px; font-size:13px; color:#94a3b8;">Действующие обладатели поясов, победители Гран-при и официальные протоколы</p>
+        <div id="championsGrid" class="hub-grid-2"></div>
+      </div>
+
+      <div>
+        <h2 class="font-display" style="margin:0 0 4px; font-size:24px; letter-spacing:0.04em; color:#f8fafc;">МЕДАЛИ И ДОСТИЖЕНИЯ</h2>
+        <p style="margin:0 0 14px; font-size:13px; color:#94a3b8;">Динамические награды, рассчитанные автоматически по фактической истории партий и таблице P4P</p>
+        <div id="achievementsGrid" class="hub-grid-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: FAQ И РЕГЛАМЕНТ -->
+    <section id="panel-faq" class="tab-panel" role="tabpanel">
+      <div class="surface-card-purple" style="padding:20px; margin-bottom:20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px;">
+        <div>
+          <span class="div-badge div-mid" style="margin-bottom:8px;">Официальные документы лиги</span>
+          <h2 class="font-display" style="margin:0; font-size:26px; letter-spacing:0.04em; color:#f8fafc;">FAQ МАРШАЛА И РЕГЛАМЕНТ BGFL</h2>
+          <p style="margin:4px 0 0; font-size:13px; color:#cbd5e1;">8 официальных трактовок спорных ситуаций по дисциплине «Тираны Подземья» + ссылки на Положение и трекер.</p>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:10px;">
+          <a id="regulationsDocLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-link-gold">Положение BGFL &rarr;</a>
+          <a id="faqSheetLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-link-purple">Таблица P4P &rarr;</a>
+          <a id="faqProtocolLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-link-purple">Протокол Гран-при &rarr;</a>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-bottom:14px;">
+        <input id="faqSearch" type="search" class="hub-input" style="flex:1; min-width:240px; max-width:440px;" placeholder="Поиск по правилам, шпионам, сбросу, таймеру...">
+        <div style="display:flex; gap:8px;">
+          <button type="button" id="faqExpandAll" class="btn-mode">Развернуть все</button>
+          <button type="button" id="faqCollapseAll" class="btn-mode">Свернуть все</button>
+        </div>
+      </div>
+
+      <div id="faqList" style="display:flex; flex-direction:column; gap:10px;"></div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer style="border-top:1px solid rgba(255,255,255,0.08); padding:20px 0; color:#64748b; font-size:12px;">
+    <div class="container-hub" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+      <span>BGFL Hub MVP v1.0 &bull; Read-Only витрина &bull; Без ставок и денег</span>
+      <span>OWNER: DMITRY IVANOV &bull; DEFEND OR VACATE. FORGE YOUR LEGACY.</span>
+    </div>
+  </footer>
+
+  <!-- TALE OF THE TAPE MODAL -->
+  <div id="tapeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tapeModalTitle">
+    <div class="modal-dialog">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; padding:18px 22px; border-bottom:1px solid rgba(212,175,55,0.25); background:linear-gradient(90deg, rgba(212,175,55,0.12), rgba(147,51,234,0.08));">
+        <div>
+          <span style="font-size:11px; letter-spacing:0.12em; text-transform:uppercase; color:#f5d061; font-weight:700;">TALE OF THE TAPE</span>
+          <h3 id="tapeModalTitle" class="font-display" style="margin:2px 0 0; font-size:28px; color:#f8fafc; letter-spacing:0.04em;">—</h3>
+        </div>
+        <button id="closeTapeModal" type="button" class="btn-mode" aria-label="Закрыть окно" style="font-size:16px; padding:6px 12px;">&times;</button>
+      </div>
+      <div id="tapeModalBody" style="padding:20px 22px;"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast-msg" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================
+       * 1. CONFIG
+       * ========================================================= */
+      const CONFIG = {
+        API_URL: 'https://script.google.com/macros/s/AKfycbzb9JPcYMZ0FLrrTMiRqFwjqHfHvG9lQ1GqPjl-V_Jsug3p1z0jk_vNI1qoCABrRRszBQ/exec',
+        SHEET_URL: 'https://docs.google.com/spreadsheets/d/1aDNc2z8IbUFrcymEnLB51x0mfPCSEhn5WfJogfpT0n8/edit',
+        REGULATIONS_URL: 'https://docs.google.com/document/d/1JaTS_Y9Bkc5eF9R1WwGmmQsYHvRA9_aikTfiazdJDA0/edit?usp=drivesdk&ouid=107505559527849243257',
+        PROTOCOL_GP_URL: 'https://docs.google.com/document/d/12CW5Gexm8ioqHTNyvjdmiIbrQVELopCnHkK1XQaR71Y/edit'
+      };
+
+      /* =========================================================
+       * 2. SECURITY HELPERS
+       * ========================================================= */
+      function escapeHTML(value) {
+        if (value === null || value === undefined) return '';
+        return String(value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function safeURL(url) {
+        if (!url || typeof url !== 'string') return '#';
+        const trimmed = url.trim();
+        if (/^https?:\/\//i.test(trimmed)) return trimmed;
+        return '#';
+      }
+
+      function formatRuPercent(num) {
+        if (!isFinite(num)) return '0,0%';
+        return num.toFixed(1).replace('.', ',') + '%';
+      }
+
+      function formatRuDate(iso) {
+        if (!iso || typeof iso !== 'string') return '';
+        const parts = iso.split('-');
+        if (parts.length !== 3) return iso;
+        return parts[2] + '.' + parts[1] + '.' + parts[0];
+      }
+
+      function parsePercent(val) {
+        if (typeof val === 'number' && isFinite(val)) {
+          return val <= 1 && val > 0 ? val * 100 : val;
+        }
+        const cleaned = String(val || '0').replace('%', '').replace(',', '.').trim();
+        const parsed = parseFloat(cleaned);
+        return isFinite(parsed) ? parsed : 0;
+      }
+
+      /* =========================================================
+       * 3. VERIFIED FALLBACK SNAPSHOT (AS OF 16.12.2026)
+       * ========================================================= */
+      const FALLBACK_DATA = {
+        snapshotDate: '16.12.2026',
+        sourceLabel: 'Снимок от 16.12.2026',
+        fightCard: [],
+        leaderboard: [
+          { rank: 1, name: 'Дима Н', elo: 930, games: 20, wins: 43, draws: 0, losses: 17, winrate: 71.7 },
+          { rank: 2, name: 'Антон', elo: 717, games: 17, wins: 22, draws: 1, losses: 27, winrate: 44.9 },
+          { rank: 3, name: 'Люба', elo: 623, games: 15, wins: 17, draws: 1, losses: 26, winrate: 39.5 },
+          { rank: 4, name: 'Руслан', elo: 590, games: 11, wins: 21, draws: 1, losses: 21, winrate: 50.0 },
+          { rank: 5, name: 'Дима И', elo: 589, games: 12, wins: 15, draws: 0, losses: 25, winrate: 37.5 },
+          { rank: 6, name: 'Вадим', elo: 527, games: 9, wins: 17, draws: 1, losses: 13, winrate: 56.7 },
+          { rank: 7, name: 'Снежана', elo: 244, games: 4, wins: 7, draws: 0, losses: 6, winrate: 53.8 },
+          { rank: 8, name: 'Наташа', elo: 233, games: 4, wins: 6, draws: 0, losses: 7, winrate: 46.2 },
+          { rank: 9, name: 'Макс', elo: 190, games: 4, wins: 3, draws: 0, losses: 9, winrate: 25.0 }
+        ],
+        champions: [
+          {
+            title: 'Гран-при «Тираны подземья» 11.2026',
+            champion: 'Дима Н',
+            division: 'Спецтурнир',
+            protocolUrl: CONFIG.PROTOCOL_GP_URL,
+            protocolLabel: 'BGFL - Протокол гранПри'
+          },
+          {
+            title: 'Тяжелый вес',
+            champion: 'Дима Н',
+            division: 'Heavyweight',
+            protocolUrl: '',
+            protocolLabel: ''
+          },
+          {
+            title: 'Средний вес',
+            champion: 'Дима И',
+            division: 'Middleweight',
+            protocolUrl: '',
+            protocolLabel: ''
+          },
+          {
+            title: 'Легкий вес',
+            champion: 'Ждем открытия',
+            division: 'Lightweight',
+            protocolUrl: '',
+            protocolLabel: ''
+          }
+        ],
+        matches: [
+          { id: 1, date: '2026-09-30', game: 'Тортуга 2199', division: 'Тяжелый', results: [
+            { place: 1, name: 'Дима Н', delta: 90 }, { place: 2, name: 'Руслан', delta: 75 }, { place: 3, name: 'Люба', delta: 60 }, { place: 4, name: 'Антон', delta: 45 }, { place: 5, name: 'Дима И', delta: 30 }
+          ]},
+          { id: 2, date: '2026-10-07', game: 'Тираны подземья', division: 'Тяжелый', results: [
+            { place: 1, name: 'Руслан', delta: 66 }, { place: 2, name: 'Дима Н', delta: 50 }, { place: 3, name: 'Дима И', delta: 40 }, { place: 4, name: 'Антон', delta: 24 }
+          ]},
+          { id: 3, date: '2026-10-11', game: 'Тираны подземья', division: 'Тяжелый', results: [
+            { place: 1, name: 'Дима Н', delta: 85 }, { place: 2, name: 'Антон', delta: 70 }, { place: 2, name: 'Люба', delta: 71 }, { place: 4, name: 'Дима И', delta: 48 }, { place: 5, name: 'Руслан', delta: 25 }
+          ]},
+          { id: 4, date: '2026-10-19', game: 'Метро 2033', division: 'Тяжелый', results: [
+            { place: 1, name: 'Антон', delta: 89 }, { place: 2, name: 'Вадим', delta: 88 }, { place: 3, name: 'Дима Н', delta: 51 }, { place: 4, name: 'Руслан', delta: 42 }, { place: 5, name: 'Люба', delta: 30 }
+          ]},
+          { id: 5, date: '2026-10-21', game: 'Игра престолов', division: 'Тяжелый', results: [
+            { place: 1, name: 'Вадим', delta: 76 }, { place: 2, name: 'Люба', delta: 55 }, { place: 3, name: 'Антон', delta: 34 }, { place: 4, name: 'Дима Н', delta: 15 }
+          ]},
+          { id: 6, date: '2026-10-28', game: 'Тираны подземья', division: 'Тяжелый', results: [
+            { place: 1, name: 'Дима И', delta: 99 }, { place: 2, name: 'Вадим', delta: 72 }, { place: 2, name: 'Антон', delta: 62 }, { place: 4, name: 'Дима Н', delta: 37 }, { place: 5, name: 'Люба', delta: 29 }
+          ]},
+          { id: 7, date: '2026-10-30', game: 'Неон', division: 'Средний', results: [
+            { place: 1, name: 'Дима И', delta: 32 }, { place: 2, name: 'Дима Н', delta: 17 }, { place: 3, name: 'Люба', delta: 11 }
+          ]},
+          { id: 8, date: '2026-11-03', game: 'Тираны подземья', division: 'Тяжелый', results: [
+            { place: 1, name: 'Дима Н', delta: 63 }, { place: 2, name: 'Дима И', delta: 56 }, { place: 3, name: 'Антон', delta: 35 }, { place: 4, name: 'Люба', delta: 26 }
+          ]},
+          { id: 9, date: '2026-11-05', game: 'Тираны подземья', division: 'Тяжелый', results: [
+            { place: 1, name: 'Вадим', delta: 65 }, { place: 2, name: 'Руслан', delta: 52 }, { place: 3, name: 'Наташа', delta: 52 }, { place: 4, name: 'Антон', delta: 11 }
+          ]},
+          { id: 10, date: '2026-11-06', game: 'Тираны подземья', division: 'Тяжелый', results: [
+            { place: 1, name: 'Люба', delta: 71 }, { place: 2, name: 'Вадим', delta: 54 }, { place: 3, name: 'Дима Н', delta: 30 }, { place: 4, name: 'Дима И', delta: 24 }
+          ]},
+          { id: 11, date: '2026-11-10', game: 'Тираны подземья', division: 'Тяжелый', results: [
+            { place: 1, name: 'Руслан', delta: 75 }, { place: 2, name: 'Дима Н', delta: 45 }, { place: 3, name: 'Вадим', delta: 37 }, { place: 4, name: 'Люба', delta: 22 }
+          ]},
+          { id: 12, date: '2026-11-11', game: 'Тираны подземья', division: 'Тяжелый', results: [
+            { place: 1, name: 'Дима И', delta: 57 }, { place: 2, name: 'Антон', delta: 40 }, { place: 3, name: 'Снежана', delta: 49 }, { place: 4, name: 'Макс', delta: 34 }
+          ]},
+          { id: 13, date: '2026-11-13', game: 'Тираны подземья', division: 'Тяжелый', results: [
+            { place: 1, name: 'Дима Н', delta: 41 }, { place: 2, name: 'Люба', delta: 33 }, { place: 3, name: 'Антон', delta: 16 }
+          ]},
+          { id: 14, date: '2026-11-18', game: 'Тираны подземья', division: 'Тяжелый', results: [
+            { place: 1, name: 'Снежана', delta: 79 }, { place: 2, name: 'Наташа', delta: 64 }, { place: 3, name: 'Люба', delta: 26 }, { place: 3, name: 'Антон', delta: 10 }
+          ]},
+          { id: 15, date: '2026-11-19', game: 'Тираны подземья', division: 'Тяжелый', results: [
+            { place: 1, name: 'Дима Н', delta: 54 }, { place: 2, name: 'Макс', delta: 70 }, { place: 3, name: 'Руслан', delta: 37 }, { place: 3, name: 'Дима И', delta: 18 }
+          ]},
+          { id: 16, date: '2026-11-24', game: 'Тираны подземья', division: 'Тяжелый', results: [
+            { place: 1, name: 'Антон', delta: 51 }, { place: 2, name: 'Наташа', delta: 58 }, { place: 3, name: 'Снежана', delta: 42 }, { place: 3, name: 'Макс', delta: 29 }
+          ]},
+          { id: 17, date: '2026-11-25', game: 'Тираны подземья', division: 'Тяжелый', results: [
+            { place: 1, name: 'Дима Н', delta: 70 }, { place: 2, name: 'Вадим', delta: 70 }, { place: 3, name: 'Снежана', delta: 74 }, { place: 4, name: 'Наташа', delta: 59 }, { place: 5, name: 'Руслан', delta: 27 }
+          ]},
+          { id: 18, date: '2026-11-29', game: 'Тираны подземья', division: 'Тяжелый', results: [
+            { place: 1, name: 'Дима Н', delta: 73 }, { place: 2, name: 'Руслан', delta: 82 }, { place: 3, name: 'Люба', delta: 64 }, { place: 4, name: 'Антон', delta: 43 }, { place: 5, name: 'Дима И', delta: 37 }
+          ]},
+          { id: 19, date: '2026-12-02', game: 'Игра престолов', division: 'Тяжелый', results: [
+            { place: 1, name: 'Антон', delta: 48 }, { place: 2, name: 'Люба', delta: 35 }, { place: 3, name: 'Дима Н', delta: 7 }
+          ]},
+          { id: 20, date: '2026-12-06', game: 'Дюна: Империя', division: 'Тяжелый', results: [
+            { place: 1, name: 'Дима И', delta: 76 }, { place: 2, name: 'Дима Н', delta: 40 }, { place: 3, name: 'Антон', delta: 36 }, { place: 4, name: 'Руслан', delta: 28 }
+          ]},
+          { id: 21, date: '2026-12-08', game: 'Эволюция', division: 'Легкий', results: [
+            { place: 1, name: 'Люба', delta: 27 }, { place: 2, name: 'Дима Н', delta: 3 }
+          ]},
+          { id: 22, date: '2026-12-09', game: 'Тираны подземья', division: 'Тяжелый', results: [
+            { place: 1, name: 'Дима Н', delta: 72 }, { place: 2, name: 'Руслан', delta: 81 }, { place: 3, name: 'Антон', delta: 56 }, { place: 4, name: 'Дима И', delta: 50 }, { place: 5, name: 'Вадим', delta: 41 }
+          ]},
+          { id: 23, date: '2026-12-10', game: 'Эволюция', division: 'Легкий', results: [
+            { place: 1, name: 'Дима Н', delta: 17 }, { place: 2, name: 'Люба', delta: 13 }
+          ]},
+          { id: 24, date: '2026-12-12', game: 'Дюна: Империя', division: 'Тяжелый', results: [
+            { place: 1, name: 'Антон', delta: 47 }, { place: 2, name: 'Дима Н', delta: 21 }, { place: 3, name: 'Дима И', delta: 22 }
+          ]},
+          { id: 25, date: '2026-12-16', game: 'Дюна: Империя', division: 'Тяжелый', results: [
+            { place: 1, name: 'Дима Н', delta: 49 }, { place: 2, name: 'Люба', delta: 50 }, { place: 3, name: 'Макс', delta: 57 }, { place: 4, name: 'Вадим', delta: 24 }
+          ]}
+        ]
+      };
+
+      /* =========================================================
+       * 4. BUILT-IN 8 OFFICIAL MARSHAL FAQ RULINGS («ТИРАНЫ ПОДЗЕМЬЯ»)
+       * ========================================================= */
+      const MARSHAL_FAQ = [
+        {
+          id: 1,
+          tag: 'Шпионы и локации',
+          q: '1. Можно ли выставить шпиона в город, где уже есть ваш шпион или ваши войска?',
+          a: 'Да, наличие ваших войск в локации не запрещает отправлять туда шпиона. Ограничение действует только на количество собственных шпионов: в одной локации не может находиться более одного шпиона одного игрока одновременно (кроме особых эффектов карт, прямо разрешающих это). Чужие шпионы выставлению не мешают.'
+        },
+        {
+          id: 2,
+          tag: 'Контроль локации',
+          q: '2. Учитываются ли шпионы при подсчёте присутствия и контроля над локацией?',
+          a: 'Нет. Контроль и тотальный контроль над локацией определяются исключительно по жетонам войск на узлах (кружках) внутри города. Шпион даёт право размещать или убивать войска в соседних локациях и возвращать вражеских шпионов, но сам по себе войска не заменяет и очки за контроль города не приносит.'
+        },
+        {
+          id: 3,
+          tag: 'Внутренний круг',
+          q: '3. Как правильно повышать карты во Внутренний круг (Promote)? Можно ли повысить карту сразу из руки или с рынка?',
+          a: 'Повышать можно только те карты, которые указаны в тексте эффекта (обычно «повысьте карту, сыгранную в этот ход» или «карту из сброса»). Если карта должна быть отправлена во Внутренний круг в конце хода — она уходит туда из игровой зоны (разыгранных карт) после применения всех эффектов, и за неё начисляется бонус Внутреннего круга в конце игры.'
+        },
+        {
+          id: 4,
+          tag: 'Рынок и колода',
+          q: '4. Когда именно обновляется рынок: после каждой покупки или в конце хода?',
+          a: 'В «Тиранах Подземья» пустой слот на рынке пополняется НЕМЕДЛЕННО после покупки или пожирания (Devour) карты, а не в конце хода. Это означает, что за один ход можно купить новую карту, сразу вышедшую на освободившееся место. Если колода рынка опустела, пустые слоты остаются незаполненными.'
+        },
+        {
+          id: 5,
+          tag: 'Ликвидация и Трофеи',
+          q: '5. Что происходит с картой безумия (или паразитом Аберраций), когда её уничтожают эффектом?',
+          a: 'Уничтоженная карта покидает колоду игрока. Если эффект прямо предписывает «пожирание» (Devour) карты рынка — она уходит в коробку. Карты безумия/паразиты из полуколоды «Аберрации», удалённые с помощью очищающих эффектов, возвращаются в общую стопку безумия (а не в трофеи соперника), если текст карты не утверждает обратное.'
+        },
+        {
+          id: 6,
+          tag: 'Стойкость (Куо-Тоа)',
+          q: '6. Как работают карты со свойством «Стойкость» и когда они сбрасываются?',
+          a: 'Карта со свойством «Стойкость» после розыгрыша остаётся лежать перед вами на столе как постоянный эффект и не уходит в сброс в фазе очистки. Её бонус работает согласно тексту (например, один раз в ход или в момент триггера). При драфте полуколод «Стойкость» или «Жертвенность» Маршал закладывает +5 минут на предстартовый брифинг.'
+        },
+        {
+          id: 7,
+          tag: 'Жертвенность и Артефакты',
+          q: '7. Как начисляется благословение за механику «Жертвоприношение»?',
+          a: 'Когда игрок выполняет указанную цену жертвы (отдаёт влияние, силу или уничтожает свой отряд согласно тексту карты), он получает указанный артефакт из отдельного наградного пула. Артефакт сразу попадает в распоряжение игрока (в сброс или на стол по правилам конкретной карты), а пустой слот пула не восстанавливается.'
+        },
+        {
+          id: 8,
+          tag: 'Таймер и Ничья',
+          q: '8. Как разрешается равенство победных очков (ПО) и действует ли правило Anti-Stall?',
+          a: 'При равном количестве ПО в партии победитель определяется по официальным тай-брейкерам игры: сначала по числу карт в колоде с наибольшей ценностью Внутреннего круга, затем по количеству трофеев (если оба показателя равны — фиксируется официальная ничья в таблице). На ходы действует джентльменский регламент Anti-Stall: при затягивании хода без очевидной тактической причины Маршал вправе объявить 60-секундный отсчёт.'
+        }
+      ];
+
+      /* =========================================================
+       * 5. APPLICATION STATE
+       * ========================================================= */
+      const state = {
+        data: JSON.parse(JSON.stringify(FALLBACK_DATA)),
+        sourceMode: 'fallback', // 'fallback' | 'online' | 'loading'
+        activeTab: 'card',
+        sortKey: 'elo',
+        sortDir: 'desc',
+        filterGame: '',
+        filterPlayer: '',
+        oddsMode: 'table', // 'table' | 'full'
+        selectedOddsPlayers: ['Дима Н', 'Антон', 'Люба', 'Руслан'],
+        faqQuery: '',
+        openFaqIds: new Set([1]),
+        isFetching: false
+      };
+
+      /* =========================================================
+       * 6. DATA NORMALIZATION (RESILIENT TO APPS SCRIPT SHAPE)
+       * ========================================================= */
+      function normalizeApiPayload(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+
+        const out = {
+          snapshotDate: raw.snapshotDate || raw.updatedAt || FALLBACK_DATA.snapshotDate,
+          sourceLabel: 'Онлайн-таблица',
+          fightCard: Array.isArray(raw.fightCard) ? raw.fightCard
+            : (Array.isArray(raw.schedule) ? raw.schedule
+            : (Array.isArray(raw.announcements) ? raw.announcements : [])),
+          leaderboard: [],
+          champions: [],
+          matches: []
+        };
+
+        const rawLb = Array.isArray(raw.leaderboard) ? raw.leaderboard
+          : (Array.isArray(raw.rating) ? raw.rating
+          : (Array.isArray(raw.players) ? raw.players : []));
+
+        if (rawLb.length > 0) {
+          out.leaderboard = rawLb.map(function (row, idx) {
+            return {
+              rank: Number(row.rank || idx + 1) || (idx + 1),
+              name: String(row.name || row.player || row.fighter || '').trim(),
+              elo: Number(row.elo || row.rating || row.score || 0) || 0,
+              games: Number(row.games || row.matches || 0) || 0,
+              wins: Number(row.wins || 0) || 0,
+              draws: Number(row.draws || 0) || 0,
+              losses: Number(row.losses || 0) || 0,
+              winrate: parsePercent(row.winrate !== undefined ? row.winrate : row.winRate)
+            };
+          }).filter(function (r) { return r.name.length > 0; });
+        }
+
+        const rawChamps = Array.isArray(raw.champions) ? raw.champions
+          : (Array.isArray(raw.hallOfFame) ? raw.hallOfFame : []);
+
+        if (rawChamps.length > 0) {
+          out.champions = rawChamps.map(function (c) {
+            let pUrl = c.protocolUrl || c.url || c.link || '';
+            let pLabel = c.protocolLabel || c.linkLabel || c.label || '';
+            // Support raw HYPERLINK formula fallback if API passes it
+            if (typeof pUrl === 'string' && pUrl.indexOf('HYPERLINK') !== -1) {
+              const m = pUrl.match(/HYPERLINK\("([^"]+)"\s*[;,]\s*"([^"]+)"\)/i);
+              if (m) {
+                pUrl = m[1];
+                if (!pLabel) pLabel = m[2];
+              }
+            }
+            return {
+              title: String(c.title || c.belt || c.category || c.name || '').trim(),
+              champion: String(c.champion || c.holder || c.player || 'Ждем открытия').trim(),
+              division: String(c.division || c.weight || '').trim(),
+              protocolUrl: pUrl && /^https?:\/\//i.test(pUrl) ? pUrl : '',
+              protocolLabel: pLabel || 'Открыть протокол'
+            };
+          }).filter(function (c) { return c.title.length > 0; });
+        }
+
+        const rawMatches = Array.isArray(raw.matches) ? raw.matches
+          : (Array.isArray(raw.history) ? raw.history
+          : (Array.isArray(raw.games) ? raw.games : []));
+
+        if (rawMatches.length > 0) {
+          out.matches = rawMatches.map(function (m, idx) {
+            const results = Array.isArray(m.results) ? m.results.map(function (r) {
+              return {
+                place: Number(r.place || r.rank || 0) || 0,
+                name: String(r.name || r.player || '').trim(),
+                delta: Number(r.delta || r.points || r.eloDelta || 0) || 0
+              };
+            }).filter(function (r) { return r.name.length > 0; }) : [];
+            return {
+              id: Number(m.id || idx + 1) || (idx + 1),
+              date: String(m.date || '').trim(),
+              game: String(m.game || m.discipline || '').trim(),
+              division: String(m.division || m.weight || '').trim(),
+              results: results
+            };
+          }).filter(function (m) { return m.game.length > 0 && m.results.length > 0; });
+        }
+
+        // Preserve verified fallback if live response omits any core table
+        if (out.leaderboard.length === 0) out.leaderboard = FALLBACK_DATA.leaderboard;
+        if (out.champions.length === 0) out.champions = FALLBACK_DATA.champions;
+        if (out.matches.length === 0) out.matches = FALLBACK_DATA.matches;
+
+        return out;
+      }
+
+      /* =========================================================
+       * 7. LIVE FETCH WITH 8-SECOND ABORT CONTROLLER
+       * ========================================================= */
+      function updateStatusUI() {
+        const dot = document.getElementById('statusDot');
+        const txt = document.getElementById('statusText');
+        const btn = document.getElementById('refreshBtn');
+        const icon = document.getElementById('refreshIcon');
+        if (!dot || !txt) return;
+
+        dot.classList.remove('online', 'fallback', 'loading');
+        if (state.sourceMode === 'online') {
+          dot.classList.add('online');
+          txt.textContent = 'Онлайн-таблица';
+        } else if (state.sourceMode === 'loading') {
+          dot.classList.add('loading');
+          txt.textContent = 'Синхронизация...';
+        } else {
+          dot.classList.add('fallback');
+          txt.textContent = 'Снимок от 16.12.2026';
+        }
+
+        if (btn) btn.disabled = state.isFetching;
+        if (icon) {
+          if (state.isFetching) icon.classList.add('spin');
+          else icon.classList.remove('spin');
+        }
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(function () {
+          el.classList.remove('show');
+        }, 3200);
+      }
+
+      async function fetchLiveData(manual) {
+        if (state.isFetching) return;
+        state.isFetching = true;
+        const prevMode = state.sourceMode;
+        state.sourceMode = 'loading';
+        updateStatusUI();
+
+        let controller = null;
+        let timeoutId = null;
+        try {
+          if (typeof AbortController !== 'undefined') {
+            controller = new AbortController();
+            timeoutId = setTimeout(function () { controller.abort(); }, 8000);
+          }
+
+          const fetchOpts = { method: 'GET', cache: 'no-store' };
+          if (controller) fetchOpts.signal = controller.signal;
+
+          const res = await fetch(CONFIG.API_URL, fetchOpts);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const json = await res.json();
+          const normalized = normalizeApiPayload(json);
+          if (!normalized) throw new Error('Invalid JSON structure');
+
+          state.data = normalized;
+          state.sourceMode = 'online';
+          syncOddsSelectionWithRoster();
+          renderAll();
+          if (manual) showToast('Данные обновлены из онлайн-таблицы');
+        } catch (err) {
+          state.sourceMode = prevMode === 'online' ? 'online' : 'fallback';
+          if (manual) showToast('Онлайн-таблица недоступна — показан снимок от 16.12.2026');
+        } finally {
+          if (timeoutId) clearTimeout(timeoutId);
+          state.isFetching = false;
+          updateStatusUI();
+        }
+      }
+
+      /* =========================================================
+       * 8. RENDER HELPERS
+       * ========================================================= */
+      function getDivisionBadgeClass(div) {
+        const d = String(div || '').toLowerCase();
+        if (d.indexOf('тяж') !== -1 || d.indexOf('heavy') !== -1) return 'div-heavy';
+        if (d.indexOf('сред') !== -1 || d.indexOf('mid') !== -1) return 'div-mid';
+        return 'div-light';
+      }
+
+      function renderKpiStrip() {
+        const el = document.getElementById('kpiStrip');
+        if (!el) return;
+        const lb = state.data.leaderboard || [];
+        const matches = state.data.matches || [];
+        const leader = lb.slice().sort(function (a, b) { return b.elo - a.elo; })[0];
+        const uniqueGames = Array.from(new Set(matches.map(function (m) { return m.game; })));
+        const gpChamp = (state.data.champions || []).find(function (c) {
+          return c.title.toLowerCase().indexOf('гран-при') !== -1;
+        });
+
+        el.innerHTML = [
+          '<div class="surface-card-gold" style="padding:14px 16px;">',
+            '<div style="font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:#f5d061; font-weight:700;">Лидер P4P</div>',
+            '<div class="font-display" style="font-size:24px; color:#f8fafc; margin-top:2px;">' + escapeHTML(leader ? leader.name : '—') + '</div>',
+            '<div style="font-size:12px; color:#cbd5e1;">' + escapeHTML(leader ? (leader.elo + ' Elo • ' + formatRuPercent(leader.winrate)) : '—') + '</div>',
+          '</div>',
+          '<div class="surface-card" style="padding:14px 16px;">',
+            '<div style="font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:#94a3b8; font-weight:700;">Партий в логе</div>',
+            '<div class="font-display" style="font-size:24px; color:#f8fafc; margin-top:2px;">' + escapeHTML(matches.length) + '</div>',
+            '<div style="font-size:12px; color:#94a3b8;">Дисциплин: ' + escapeHTML(uniqueGames.length) + '</div>',
+          '</div>',
+          '<div class="surface-card" style="padding:14px 16px;">',
+            '<div style="font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:#94a3b8; font-weight:700;">Активных бойцов</div>',
+            '<div class="font-display" style="font-size:24px; color:#f8fafc; margin-top:2px;">' + escapeHTML(lb.length) + '</div>',
+            '<div style="font-size:12px; color:#94a3b8;">Срез на ' + escapeHTML(state.data.snapshotDate || '16.12.2026') + '</div>',
+          '</div>',
+          '<div class="surface-card-purple" style="padding:14px 16px;">',
+            '<div style="font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:#d8b4fe; font-weight:700;">Чемпион Гран-при</div>',
+            '<div class="font-display" style="font-size:24px; color:#f8fafc; margin-top:2px;">' + escapeHTML(gpChamp ? gpChamp.champion : 'Дима Н') + '</div>',
+            '<div style="font-size:12px; color:#d8b4fe;">Тираны Подземья • 11.2026</div>',
+          '</div>'
+        ].join('');
+      }
+
+      /* TAB 1: АФИША */
+      function renderFightCard() {
+        const container = document.getElementById('fightCardContainer');
+        const link = document.getElementById('cardSheetLink');
+        if (link) link.href = safeURL(CONFIG.SHEET_URL);
+        if (!container) return;
+
+        const cards = state.data.fightCard || [];
+        if (cards.length === 0) {
+          container.innerHTML =
+            '<div class="surface-card" style="padding:40px 24px; text-align:center;">' +
+              '<div style="width:56px; height:56px; margin:0 auto 14px; border-radius:999px; background:rgba(212,175,55,0.12); border:1px solid rgba(212,175,55,0.35); display:flex; align-items:center; justify-content:center; color:#f5d061; font-size:24px;">&#9876;</div>' +
+              '<h3 class="font-display" style="margin:0 0 8px; font-size:22px; color:#f8fafc; letter-spacing:0.04em;">БЛИЖАЙШИЕ БОИ ПОКА НЕ ОПУБЛИКОВАНЫ</h3>' +
+              '<p style="margin:0 auto 18px; max-width:520px; font-size:14px; line-height:1.55; color:#94a3b8;">' +
+                'Вкладка <strong style="color:#e2e8f0;">«Сетка боев и Анонсы»</strong> в таблице сейчас пуста. Как только организатор добавит новый кард, анонс появится здесь автоматически.' +
+              '</p>' +
+              '<div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center;">' +
+                '<a href="' + escapeHTML(safeURL(CONFIG.SHEET_URL)) + '" target="_blank" rel="noopener noreferrer" class="btn-link-gold">Открыть «Board Game League P4P» &rarr;</a>' +
+                '<a href="' + escapeHTML(safeURL(CONFIG.REGULATIONS_URL)) + '" target="_blank" rel="noopener noreferrer" class="btn-link-purple">Положение о лиге &rarr;</a>' +
+              '</div>' +
+            '</div>';
+          return;
+        }
+
+        container.innerHTML = '<div class="hub-grid-2">' + cards.map(function (c) {
+          const title = c.title || c.event || c.game || 'BGFL Fight Night';
+          const date = c.date || '';
+          const div = c.division || c.weight || '';
+          const desc = c.description || c.details || c.fighters || '';
+          return (
+            '<article class="surface-card-gold" style="padding:18px;">' +
+              '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">' +
+                '<span class="div-badge ' + getDivisionBadgeClass(div) + '">' + escapeHTML(div || 'BGFL') + '</span>' +
+                '<span style="font-size:12px; color:#f5d061; font-weight:600;">' + escapeHTML(date) + '</span>' +
+              '</div>' +
+              '<h3 class="font-display" style="margin:0 0 8px; font-size:21px; color:#f8fafc;">' + escapeHTML(title) + '</h3>' +
+              '<p style="margin:0; font-size:14px; color:#cbd5e1; line-height:1.5;">' + escapeHTML(desc) + '</p>' +
+            '</article>'
+          );
+        }).join('') + '</div>';
+      }
+
+      /* TAB 2: РЕЙТИНГ И ИСТОРИЯ */
+      function renderLeaderboard() {
+        const tbody = document.getElementById('leaderboardBody');
+        const label = document.getElementById('rosterCountLabel');
+        if (!tbody) return;
+
+        const key = state.sortKey;
+        const dir = state.sortDir === 'asc' ? 1 : -1;
+        const sorted = (state.data.leaderboard || []).slice().sort(function (a, b) {
+          const av = Number(a[key]) || 0;
+          const bv = Number(b[key]) || 0;
+          if (av !== bv) return (av - bv) * dir;
+          return (b.elo - a.elo);
+        });
+
+        ['elo', 'games', 'wins', 'winrate'].forEach(function (k) {
+          const ind = document.getElementById('sort-' + k);
+          if (!ind) return;
+          if (state.sortKey === k) {
+            ind.textContent = state.sortDir === 'desc' ? ' ▼' : ' ▲';
+            ind.style.color = '#f5d061';
+          } else {
+            ind.textContent = ' ⇅';
+            ind.style.color = '#64748b';
+          }
+        });
+
+        if (label) label.textContent = 'Всего в рейтинге: ' + sorted.length + ' бойцов';
+
+        tbody.innerHTML = sorted.map(function (p, i) {
+          const rankNum = i + 1;
+          let rankColor = '#94a3b8';
+          let rankBg = 'rgba(255,255,255,0.05)';
+          if (p.rank === 1 && state.sortKey === 'elo' && state.sortDir === 'desc') {
+            rankColor = '#f5d061';
+            rankBg = 'rgba(212,175,55,0.18)';
+          } else if (p.rank === 2 && state.sortKey === 'elo' && state.sortDir === 'desc') {
+            rankColor = '#e2e8f0';
+            rankBg = 'rgba(226,232,240,0.14)';
+          } else if (p.rank === 3 && state.sortKey === 'elo' && state.sortDir === 'desc') {
+            rankColor = '#fdba74';
+            rankBg = 'rgba(251,146,60,0.14)';
+          }
+          return (
+            '<tr class="clickable-row" data-player="' + escapeHTML(p.name) + '" tabindex="0" role="button" aria-label="Открыть карточку бойца ' + escapeHTML(p.name) + '">' +
+              '<td><span style="display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:8px; font-weight:700; font-size:13px; color:' + rankColor + '; background:' + rankBg + ';">' + rankNum + '</span></td>' +
+              '<td><strong style="color:#f8fafc; font-size:15px;">' + escapeHTML(p.name) + '</strong> <span style="font-size:11px; color:#64748b; margin-left:6px;">Tale of the Tape &rarr;</span></td>' +
+              '<td><span class="font-display" style="font-size:18px; color:#f5d061; font-weight:600;">' + escapeHTML(p.elo) + '</span></td>' +
+              '<td>' + escapeHTML(p.games) + '</td>' +
+              '<td style="color:#4ade80; font-weight:600;">' + escapeHTML(p.wins) + '</td>' +
+              '<td style="color:#cbd5e1;">' + escapeHTML(p.draws) + '</td>' +
+              '<td style="color:#fb7185;">' + escapeHTML(p.losses) + '</td>' +
+              '<td>' +
+                '<div style="display:flex; align-items:center; gap:8px;">' +
+                  '<span style="min-width:48px; font-weight:600;">' + escapeHTML(formatRuPercent(p.winrate)) + '</span>' +
+                  '<div style="flex:1; max-width:90px; height:6px; border-radius:99px; background:rgba(255,255,255,0.08); overflow:hidden;">' +
+                    '<div style="height:100%; width:' + Math.min(100, Math.max(0, p.winrate)) + '%; background:linear-gradient(90deg, #d4af37, #f5d061);"></div>' +
+                  '</div>' +
+                '</div>' +
+              '</td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+
+      function populateHistoryFilters() {
+        const gameSel = document.getElementById('filterGame');
+        const playerSel = document.getElementById('filterPlayer');
+        if (!gameSel || !playerSel) return;
+
+        const matches = state.data.matches || [];
+        const games = Array.from(new Set(matches.map(function (m) { return m.game; }))).sort();
+        const playersSet = new Set();
+        (state.data.leaderboard || []).forEach(function (p) { playersSet.add(p.name); });
+        matches.forEach(function (m) {
+          m.results.forEach(function (r) { playersSet.add(r.name); });
+        });
+        const players = Array.from(playersSet).sort();
+
+        gameSel.innerHTML = '<option value="">Все игры (' + games.length + ')</option>' +
+          games.map(function (g) {
+            return '<option value="' + escapeHTML(g) + '"' + (state.filterGame === g ? ' selected' : '') + '>' + escapeHTML(g) + '</option>';
+          }).join('');
+
+        playerSel.innerHTML = '<option value="">Все бойцы (' + players.length + ')</option>' +
+          players.map(function (p) {
+            return '<option value="' + escapeHTML(p) + '"' + (state.filterPlayer === p ? ' selected' : '') + '>' + escapeHTML(p) + '</option>';
+          }).join('');
+      }
+
+      function renderHistory() {
+        const container = document.getElementById('historyContainer');
+        const summary = document.getElementById('historySummaryText');
+        if (!container) return;
+
+        const filtered = (state.data.matches || []).filter(function (m) {
+          if (state.filterGame && m.game !== state.filterGame) return false;
+          if (state.filterPlayer) {
+            const hasP = m.results.some(function (r) { return r.name === state.filterPlayer; });
+            if (!hasP) return false;
+          }
+          return true;
+        }).slice().sort(function (a, b) {
+          if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+          return (b.id || 0) - (a.id || 0);
+        });
+
+        if (summary) {
+          summary.textContent = 'Показано партий: ' + filtered.length + ' из ' + (state.data.matches || []).length;
+        }
+
+        if (filtered.length === 0) {
+          container.innerHTML = '<div style="padding:24px; text-align:center; color:#94a3b8; font-size:14px;">Партии по выбранным фильтрам не найдены.</div>';
+          return;
+        }
+
+        container.innerHTML = filtered.map(function (m) {
+          const pills = m.results.map(function (r) {
+            const isHighlighted = state.filterPlayer && r.name === state.filterPlayer;
+            const isWin = r.place === 1;
+            const border = isHighlighted
+              ? 'rgba(245,208,97,0.85)'
+              : (isWin ? 'rgba(212,175,55,0.45)' : 'rgba(255,255,255,0.1)');
+            const bg = isHighlighted
+              ? 'rgba(212,175,55,0.2)'
+              : (isWin ? 'rgba(212,175,55,0.1)' : 'rgba(10,10,15,0.6)');
+            const deltaText = (r.delta >= 0 ? '+' : '') + r.delta;
+            return (
+              '<span style="display:inline-flex; align-items:center; gap:6px; padding:5px 10px; border-radius:8px; border:1px solid ' + border + '; background:' + bg + '; font-size:13px;">' +
+                '<strong style="color:' + (isWin ? '#f5d061' : '#94a3b8') + ';">' + escapeHTML(r.place) + '.</strong>' +
+                '<span style="color:#f8fafc; font-weight:' + (isWin || isHighlighted ? '700' : '500') + ';">' + escapeHTML(r.name) + '</span>' +
+                '<span style="color:#4ade80; font-size:12px; font-weight:600;">' + escapeHTML(deltaText) + '</span>' +
+              '</span>'
+            );
+          }).join('');
+
+          return (
+            '<div style="background:rgba(10,10,15,0.65); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:13px 15px;">' +
+              '<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">' +
+                '<div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">' +
+                  '<span style="font-size:12px; color:#94a3b8; font-weight:600;">#' + escapeHTML(m.id) + '</span>' +
+                  '<strong style="font-size:15px; color:#f8fafc;">' + escapeHTML(m.game) + '</strong>' +
+                  '<span class="div-badge ' + getDivisionBadgeClass(m.division) + '">' + escapeHTML(m.division) + '</span>' +
+                '</div>' +
+                '<span style="font-size:12px; color:#cbd5e1; font-weight:600;">' + escapeHTML(formatRuDate(m.date)) + '</span>' +
+              '</div>' +
+              '<div style="display:flex; flex-wrap:wrap; gap:8px;">' + pills + '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      /* TALE OF THE TAPE MODAL */
+      function openTapeModal(playerName) {
+        const player = (state.data.leaderboard || []).find(function (p) { return p.name === playerName; });
+        if (!player) return;
+
+        const modal = document.getElementById('tapeModal');
+        const titleEl = document.getElementById('tapeModalTitle');
+        const bodyEl = document.getElementById('tapeModalBody');
+        if (!modal || !titleEl || !bodyEl) return;
+
+        titleEl.textContent = player.name;
+
+        const playerMatches = (state.data.matches || []).filter(function (m) {
+          return m.results.some(function (r) { return r.name === player.name; });
+        }).sort(function (a, b) {
+          return a.date < b.date ? 1 : -1;
+        });
+
+        let totalFirsts = 0;
+        let maxDelta = 0;
+        const gameCounts = {};
+        const gameWins = {};
+        playerMatches.forEach(function (m) {
+          const rec = m.results.find(function (r) { return r.name === player.name; });
+          if (!rec) return;
+          if (rec.place === 1) {
+            totalFirsts += 1;
+            gameWins[m.game] = (gameWins[m.game] || 0) + 1;
+          }
+          if (rec.delta > maxDelta) maxDelta = rec.delta;
+          gameCounts[m.game] = (gameCounts[m.game] || 0) + 1;
+        });
+
+        const favGame = Object.keys(gameCounts).sort(function (a, b) { return gameCounts[b] - gameCounts[a]; })[0] || '—';
+        const titlesHeld = (state.data.champions || []).filter(function (c) {
+          return c.champion === player.name;
+        }).map(function (c) { return c.title; });
+
+        const recentRows = playerMatches.slice(0, 6).map(function (m) {
+          const rec = m.results.find(function (r) { return r.name === player.name; });
+          const placeBadge = rec.place === 1
+            ? '<span style="color:#f5d061; font-weight:700;">1 место ★</span>'
+            : '<span style="color:#cbd5e1;">' + escapeHTML(rec.place) + ' место</span>';
+          return (
+            '<tr>' +
+              '<td style="color:#94a3b8;">' + escapeHTML(formatRuDate(m.date)) + '</td>' +
+              '<td style="color:#f8fafc; font-weight:600;">' + escapeHTML(m.game) + '</td>' +
+              '<td>' + placeBadge + '</td>' +
+              '<td style="color:#4ade80; font-weight:600;">+' + escapeHTML(rec.delta) + '</td>' +
+            '</tr>'
+          );
+        }).join('');
+
+        bodyEl.innerHTML =
+          (titlesHeld.length > 0
+            ? '<div style="margin-bottom:14px; display:flex; flex-wrap:wrap; gap:8px;">' +
+                titlesHeld.map(function (t) {
+                  return '<span class="odds-tag tag-solid">&#127942; ' + escapeHTML(t) + '</span>';
+                }).join('') +
+              '</div>'
+            : '') +
+          '<div class="hub-grid-4" style="margin-bottom:16px;">' +
+            '<div class="stat-tile"><div style="font-size:11px; color:#94a3b8; text-transform:uppercase;">Рейтинг Elo</div><div class="font-display" style="font-size:24px; color:#f5d061;">' + escapeHTML(player.elo) + '</div></div>' +
+            '<div class="stat-tile"><div style="font-size:11px; color:#94a3b8; text-transform:uppercase;">Винрейт</div><div class="font-display" style="font-size:24px; color:#4ade80;">' + escapeHTML(formatRuPercent(player.winrate)) + '</div></div>' +
+            '<div class="stat-tile"><div style="font-size:11px; color:#94a3b8; text-transform:uppercase;">Побед / Игр</div><div class="font-display" style="font-size:24px; color:#f8fafc;">' + escapeHTML(player.wins) + ' / ' + escapeHTML(player.games) + '</div></div>' +
+            '<div class="stat-tile"><div style="font-size:11px; color:#94a3b8; text-transform:uppercase;">Первых мест</div><div class="font-display" style="font-size:24px; color:#d8b4fe;">' + escapeHTML(totalFirsts) + '</div></div>' +
+          '</div>' +
+          '<div class="hub-grid-2" style="margin-bottom:18px;">' +
+            '<div class="stat-tile"><div style="font-size:11px; color:#94a3b8; text-transform:uppercase;">Рекордный результат</div><div style="font-size:15px; font-weight:700; color:#4ade80; margin-top:3px;">+' + escapeHTML(maxDelta) + ' очков за партию</div></div>' +
+            '<div class="stat-tile"><div style="font-size:11px; color:#94a3b8; text-transform:uppercase;">Частая дисциплина</div><div style="font-size:15px; font-weight:700; color:#f8fafc; margin-top:3px;">' + escapeHTML(favGame) + '</div></div>' +
+          '</div>' +
+          '<h4 class="font-display" style="margin:0 0 10px; font-size:16px; letter-spacing:0.05em; color:#f5d061;">ПОСЛЕДНИЕ ПАРТИИ (' + playerMatches.length + ')</h4>' +
+          '<div class="hub-table-wrap">' +
+            '<table class="hub-table" style="min-width:440px;">' +
+              '<thead><tr><th>Дата</th><th>Игра</th><th>Итог</th><th>Очки</th></tr></thead>' +
+              '<tbody>' + (recentRows || '<tr><td colspan="4" style="color:#94a3b8; text-align:center;">Нет записанных партий</td></tr>') + '</tbody>' +
+            '</table>' +
+          '</div>';
+
+        modal.classList.add('open');
+      }
+
+      function closeTapeModal() {
+        const modal = document.getElementById('tapeModal');
+        if (modal) modal.classList.remove('open');
+      }
+
+      /* TAB 3: КОЭФФИЦИЕНТЫ */
+      function syncOddsSelectionWithRoster() {
+        const validNames = new Set((state.data.leaderboard || []).map(function (p) { return p.name; }));
+        state.selectedOddsPlayers = state.selectedOddsPlayers.filter(function (n) { return validNames.has(n); });
+        if (state.selectedOddsPlayers.length < 2) {
+          state.selectedOddsPlayers = (state.data.leaderboard || []).slice(0, 4).map(function (p) { return p.name; });
+        }
+      }
+
+      function getOddsTag(coeff) {
+        if (coeff <= 2.2) return { label: 'Фаворит', cls: 'tag-fav' };
+        if (coeff <= 4.0) return { label: 'Крепкий боец', cls: 'tag-solid' };
+        if (coeff <= 7.5) return { label: 'Андердог', cls: 'tag-dog' };
+        if (coeff <= 14.0) return { label: 'Тёмная лошадка', cls: 'tag-darkhorse' };
+        if (coeff <= 25.0) return { label: 'Чудо на D20', cls: 'tag-d20' };
+        return { label: 'Молитва Шаи-Хулуду', cls: 'tag-shai' };
+      }
+
+      function renderOdds() {
+        const modeTable = document.getElementById('oddsModeTable');
+        const modeFull = document.getElementById('oddsModeFull');
+        const pickerCard = document.getElementById('oddsPickerCard');
+        const chipsEl = document.getElementById('oddsPlayerChips');
+        const countBadge = document.getElementById('selectedCountBadge');
+        const tbody = document.getElementById('oddsTableBody');
+        if (!tbody) return;
+
+        if (modeTable) modeTable.classList.toggle('active', state.oddsMode === 'table');
+        if (modeFull) modeFull.classList.toggle('active', state.oddsMode === 'full');
+        if (pickerCard) pickerCard.style.display = state.oddsMode === 'table' ? 'block' : 'none';
+
+        const roster = state.data.leaderboard || [];
+        if (chipsEl) {
+          chipsEl.innerHTML = roster.map(function (p) {
+            const isSel = state.selectedOddsPlayers.indexOf(p.name) !== -1;
+            return (
+              '<button type="button" class="fighter-chip' + (isSel ? ' selected' : '') + '" data-odds-player="' + escapeHTML(p.name) + '">' +
+                '<span>' + escapeHTML(p.name) + '</span>' +
+                '<span style="font-size:11px; opacity:0.8;">' + escapeHTML(p.elo) + '</span>' +
+              '</button>'
+            );
+          }).join('');
+        }
+        if (countBadge) {
+          countBadge.textContent = 'Выбрано: ' + state.selectedOddsPlayers.length + ' / 5';
+        }
+
+        const pool = state.oddsMode === 'full'
+          ? roster.slice()
+          : roster.filter(function (p) { return state.selectedOddsPlayers.indexOf(p.name) !== -1; });
+
+        if (pool.length < 2) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#94a3b8; padding:24px;">Выберите минимум 2 участников для расчёта коэффициентов.</td></tr>';
+          return;
+        }
+
+        // Logistic Elo expectation (multi-player Bradley-Terry softmax centered on mean Elo)
+        const avgElo = pool.reduce(function (s, p) { return s + p.elo; }, 0) / pool.length;
+        const weights = pool.map(function (p) {
+          return Math.pow(10, (p.elo - avgElo) / 400);
+        });
+        const sumW = weights.reduce(function (s, w) { return s + w; }, 0);
+
+        const rows = pool.map(function (p, i) {
+          const prob = sumW > 0 ? weights[i] / sumW : (1 / pool.length);
+          const coeff = prob > 0 ? (1 / prob) : 999;
+          return { player: p, prob: prob, coeff: coeff };
+        }).sort(function (a, b) { return b.prob - a.prob; });
+
+        const maxProb = rows[0] ? rows[0].prob : 1;
+
+        tbody.innerHTML = rows.map(function (r) {
+          const pct = r.prob * 100;
+          const tag = getOddsTag(r.coeff);
+          const barW = maxProb > 0 ? (r.prob / maxProb) * 100 : 0;
+          return (
+            '<tr>' +
+              '<td><strong style="color:#f8fafc; font-size:15px;">' + escapeHTML(r.player.name) + '</strong></td>' +
+              '<td class="font-display" style="color:#f5d061; font-size:17px;">' + escapeHTML(r.player.elo) + '</td>' +
+              '<td style="font-weight:600; color:#e2e8f0;">' + escapeHTML(formatRuPercent(pct)) + '</td>' +
+              '<td class="font-display" style="font-size:19px; color:#f8fafc;">' + escapeHTML(r.coeff.toFixed(2)) + 'x</td>' +
+              '<td><span class="odds-tag ' + tag.cls + '">' + escapeHTML(tag.label) + '</span></td>' +
+              '<td>' +
+                '<div style="width:100%; height:8px; border-radius:99px; background:rgba(255,255,255,0.08); overflow:hidden;">' +
+                  '<div style="height:100%; width:' + barW.toFixed(1) + '%; background:linear-gradient(90deg, #9333ea, #d4af37);"></div>' +
+                '</div>' +
+              '</td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+
+      /* TAB 4: ЗАЛ СЛАВЫ И ДОСТИЖЕНИЯ */
+      function renderHallAndAchievements() {
+        const champsEl = document.getElementById('championsGrid');
+        const achEl = document.getElementById('achievementsGrid');
+        if (!champsEl || !achEl) return;
+
+        champsEl.innerHTML = (state.data.champions || []).map(function (c) {
+          const isOpen = c.champion.toLowerCase().indexOf('ждем') !== -1;
+          const cardCls = c.protocolUrl ? 'surface-card-purple' : (isOpen ? 'surface-card' : 'surface-card-gold');
+          const protocolBtn = c.protocolUrl && safeURL(c.protocolUrl) !== '#'
+            ? '<a href="' + escapeHTML(safeURL(c.protocolUrl)) + '" target="_blank" rel="noopener noreferrer" class="btn-link-purple" style="margin-top:12px;">' + escapeHTML(c.protocolLabel || 'Открыть протокол') + ' &rarr;</a>'
+            : '';
+          return (
+            '<div class="' + cardCls + '" style="padding:18px;">' +
+              '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">' +
+                '<span class="div-badge ' + (c.protocolUrl ? 'div-mid' : (isOpen ? 'div-light' : 'div-heavy')) + '">' + escapeHTML(c.division || 'BGFL') + '</span>' +
+                '<span style="font-size:18px;">' + (isOpen ? '&#9203;' : '&#127942;') + '</span>' +
+              '</div>' +
+              '<div style="font-size:13px; color:#94a3b8; margin-bottom:4px;">' + escapeHTML(c.title) + '</div>' +
+              '<div class="font-display" style="font-size:26px; color:' + (isOpen ? '#94a3b8' : '#f5d061') + '; letter-spacing:0.03em;">' + escapeHTML(c.champion) + '</div>' +
+              protocolBtn +
+            '</div>'
+          );
+        }).join('');
+
+        // Compute dynamic achievements purely from actual leaderboard & matches
+        const lb = state.data.leaderboard || [];
+        const matches = state.data.matches || [];
+        const topElo = lb.slice().sort(function (a, b) { return b.elo - a.elo; })[0];
+        const topWinrate = lb.slice().sort(function (a, b) { return b.winrate - a.winrate; })[0];
+        const ironman = lb.slice().sort(function (a, b) { return b.games - a.games; })[0];
+        const topWins = lb.slice().sort(function (a, b) { return b.wins - a.wins; })[0];
+
+        // Most 1st-place finishes
+        const firsts = {};
+        const tyrantsWins = {};
+        let biggestGameScore = { name: '—', delta: 0, game: '', date: '' };
+        matches.forEach(function (m) {
+          m.results.forEach(function (r) {
+            if (r.delta > biggestGameScore.delta) {
+              biggestGameScore = { name: r.name, delta: r.delta, game: m.game, date: m.date };
+            }
+            if (r.place === 1) {
+              firsts[r.name] = (firsts[r.name] || 0) + 1;
+              if (m.game.toLowerCase().indexOf('тираны') !== -1) {
+                tyrantsWins[r.name] = (tyrantsWins[r.name] || 0) + 1;
+              }
+            }
+          });
+        });
+        const topFirstsName = Object.keys(firsts).sort(function (a, b) { return firsts[b] - firsts[a]; })[0] || '—';
+        const topTyrantName = Object.keys(tyrantsWins).sort(function (a, b) { return tyrantsWins[b] - tyrantsWins[a]; })[0] || '—';
+
+        const achievements = [
+          { icon: '&#128081;', title: 'Король P4P', holder: topElo ? topElo.name : '—', desc: topElo ? ('Наивысший рейтинг Elo в лиге: ' + topElo.elo) : '' },
+          { icon: '&#127919;', title: 'Снайпер лиги', holder: topWinrate ? topWinrate.name : '—', desc: topWinrate ? ('Лучший винрейт в росте: ' + formatRuPercent(topWinrate.winrate)) : '' },
+          { icon: '&#128737;', title: 'Железный человек', holder: ironman ? ironman.name : '—', desc: ironman ? ('Максимум сыгранных партий: ' + ironman.games) : '' },
+          { icon: '&#128375;', title: 'Истинный тиран подземья', holder: topTyrantName, desc: 'Больше всего побед в «Тираны подземья»: ' + (tyrantsWins[topTyrantName] || 0) },
+          { icon: '&#128293;', title: 'Рекорд одного стола', holder: biggestGameScore.name, desc: '+' + biggestGameScore.delta + ' очков (' + biggestGameScore.game + ', ' + formatRuDate(biggestGameScore.date) + ')' },
+          { icon: '&#129351;', title: 'Серийный победитель', holder: topFirstsName, desc: 'Больше всего 1-х мест в партиях: ' + (firsts[topFirstsName] || 0) }
+        ];
+
+        achEl.innerHTML = achievements.map(function (a) {
+          return (
+            '<div class="surface-card" style="padding:16px;">' +
+              '<div style="font-size:26px; margin-bottom:6px;">' + a.icon + '</div>' +
+              '<div style="font-size:12px; text-transform:uppercase; letter-spacing:0.06em; color:#f5d061; font-weight:700;">' + escapeHTML(a.title) + '</div>' +
+              '<div class="font-display" style="font-size:22px; color:#f8fafc; margin:2px 0 4px;">' + escapeHTML(a.holder) + '</div>' +
+              '<div style="font-size:13px; color:#94a3b8; line-height:1.45;">' + escapeHTML(a.desc) + '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      /* TAB 5: FAQ И РЕГЛАМЕНТ */
+      function renderFaq() {
+        const listEl = document.getElementById('faqList');
+        const regLink = document.getElementById('regulationsDocLink');
+        const sheetLink = document.getElementById('faqSheetLink');
+        const protLink = document.getElementById('faqProtocolLink');
+        if (regLink) regLink.href = safeURL(CONFIG.REGULATIONS_URL);
+        if (sheetLink) sheetLink.href = safeURL(CONFIG.SHEET_URL);
+        if (protLink) protLink.href = safeURL(CONFIG.PROTOCOL_GP_URL);
+        if (!listEl) return;
+
+        const q = state.faqQuery.trim().toLowerCase();
+        const items = MARSHAL_FAQ.filter(function (item) {
+          if (!q) return true;
+          return (item.q + ' ' + item.a + ' ' + item.tag).toLowerCase().indexOf(q) !== -1;
+        });
+
+        if (items.length === 0) {
+          listEl.innerHTML = '<div class="surface-card" style="padding:24px; text-align:center; color:#94a3b8;">По вашему запросу трактовок не найдено.</div>';
+          return;
+        }
+
+        listEl.innerHTML = items.map(function (item) {
+          const isOpen = state.openFaqIds.has(item.id) || (q.length > 0);
+          return (
+            '<div class="faq-item' + (isOpen ? ' open' : '') + '" data-faq-id="' + item.id + '">' +
+              '<button type="button" class="faq-trigger" aria-expanded="' + (isOpen ? 'true' : 'false') + '">' +
+                '<div style="display:flex; flex-direction:column; gap:4px;">' +
+                  '<span style="font-size:11px; text-transform:uppercase; letter-spacing:0.07em; color:#c084fc; font-weight:700;">' + escapeHTML(item.tag) + '</span>' +
+                  '<span>' + escapeHTML(item.q) + '</span>' +
+                '</div>' +
+                '<svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>' +
+              '</button>' +
+              '<div class="faq-body">' + escapeHTML(item.a) + '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      /* MASTER RENDER */
+      function renderAll() {
+        renderKpiStrip();
+        renderFightCard();
+        renderLeaderboard();
+        populateHistoryFilters();
+        renderHistory();
+        renderOdds();
+        renderHallAndAchievements();
+        renderFaq();
+        updateStatusUI();
+      }
+
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        document.querySelectorAll('.tab-btn').forEach(function (btn) {
+          const isActive = btn.getAttribute('data-tab') === tabName;
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        });
+        document.querySelectorAll('.tab-panel').forEach(function (panel) {
+          panel.classList.toggle('active', panel.id === 'panel-' + tabName);
+        });
+      }
+
+      /* =========================================================
+       * 9. EVENT BINDING & SAFE INITIALIZATION
+       * ========================================================= */
+      function bindEvents() {
+        // Tabs
+        document.querySelectorAll('.tab-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const tab = btn.getAttribute('data-tab');
+            if (tab) switchTab(tab);
+          });
+        });
+
+        // Refresh button
+        const refreshBtn = document.getElementById('refreshBtn');
+        if (refreshBtn) {
+          refreshBtn.addEventListener('click', function () {
+            fetchLiveData(true);
+          });
+        }
+
+        // Leaderboard sorting
+        document.querySelectorAll('#leaderboardTable thead th.sortable').forEach(function (th) {
+          th.addEventListener('click', function () {
+            const key = th.getAttribute('data-sort');
+            if (!key) return;
+            if (state.sortKey === key) {
+              state.sortDir = state.sortDir === 'desc' ? 'asc' : 'desc';
+            } else {
+              state.sortKey = key;
+              state.sortDir = 'desc';
+            }
+            renderLeaderboard();
+          });
+        });
+
+        // Leaderboard row click -> Tale of the Tape modal
+        const lbBody = document.getElementById('leaderboardBody');
+        if (lbBody) {
+          lbBody.addEventListener('click', function (e) {
+            const row = e.target.closest('tr[data-player]');
+            if (row) openTapeModal(row.getAttribute('data-player'));
+          });
+          lbBody.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+              const row = e.target.closest('tr[data-player]');
+              if (row) {
+                e.preventDefault();
+                openTapeModal(row.getAttribute('data-player'));
+              }
+            }
+          });
+        }
+
+        // Close modal by button / backdrop / Esc
+        const closeBtn = document.getElementById('closeTapeModal');
+        const modal = document.getElementById('tapeModal');
+        if (closeBtn) closeBtn.addEventListener('click', closeTapeModal);
+        if (modal) {
+          modal.addEventListener('click', function (e) {
+            if (e.target === modal) closeTapeModal();
+          });
+        }
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') closeTapeModal();
+        });
+
+        // History filters
+        const filterGame = document.getElementById('filterGame');
+        const filterPlayer = document.getElementById('filterPlayer');
+        const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+        if (filterGame) {
+          filterGame.addEventListener('change', function () {
+            state.filterGame = filterGame.value;
+            renderHistory();
+          });
+        }
+        if (filterPlayer) {
+          filterPlayer.addEventListener('change', function () {
+            state.filterPlayer = filterPlayer.value;
+            renderHistory();
+          });
+        }
+        if (resetFiltersBtn) {
+          resetFiltersBtn.addEventListener('click', function () {
+            state.filterGame = '';
+            state.filterPlayer = '';
+            populateHistoryFilters();
+            renderHistory();
+          });
+        }
+
+        // Odds controls
+        const oddsModeTable = document.getElementById('oddsModeTable');
+        const oddsModeFull = document.getElementById('oddsModeFull');
+        const oddsChips = document.getElementById('oddsPlayerChips');
+        if (oddsModeTable) {
+          oddsModeTable.addEventListener('click', function () {
+            state.oddsMode = 'table';
+            renderOdds();
+          });
+        }
+        if (oddsModeFull) {
+          oddsModeFull.addEventListener('click', function () {
+            state.oddsMode = 'full';
+            renderOdds();
+          });
+        }
+        if (oddsChips) {
+          oddsChips.addEventListener('click', function (e) {
+            const chip = e.target.closest('button[data-odds-player]');
+            if (!chip) return;
+            const name = chip.getAttribute('data-odds-player');
+            const idx = state.selectedOddsPlayers.indexOf(name);
+            if (idx !== -1) {
+              if (state.selectedOddsPlayers.length <= 2) {
+                showToast('Минимум 2 участника за столом');
+                return;
+              }
+              state.selectedOddsPlayers.splice(idx, 1);
+            } else {
+              if (state.selectedOddsPlayers.length >= 5) {
+                showToast('Максимум 5 участников за столом');
+                return;
+              }
+              state.selectedOddsPlayers.push(name);
+            }
+            renderOdds();
+          });
+        }
+
+        // FAQ search & accordion
+        const faqSearch = document.getElementById('faqSearch');
+        const faqExpandAll = document.getElementById('faqExpandAll');
+        const faqCollapseAll = document.getElementById('faqCollapseAll');
+        const faqList = document.getElementById('faqList');
+
+        if (faqSearch) {
+          faqSearch.addEventListener('input', function () {
+            state.faqQuery = faqSearch.value;
+            renderFaq();
+          });
+        }
+        if (faqExpandAll) {
+          faqExpandAll.addEventListener('click', function () {
+            MARSHAL_FAQ.forEach(function (i) { state.openFaqIds.add(i.id); });
+            renderFaq();
+          });
+        }
+        if (faqCollapseAll) {
+          faqCollapseAll.addEventListener('click', function () {
+            state.openFaqIds.clear();
+            renderFaq();
+          });
+        }
+        if (faqList) {
+          faqList.addEventListener('click', function (e) {
+            const trigger = e.target.closest('.faq-trigger');
+            if (!trigger) return;
+            const item = trigger.closest('.faq-item');
+            if (!item) return;
+            const id = Number(item.getAttribute('data-faq-id'));
+            if (state.openFaqIds.has(id)) state.openFaqIds.delete(id);
+            else state.openFaqIds.add(id);
+            renderFaq();
+          });
+        }
+      }
+
+      function init() {
+        try {
+          bindEvents();
+          renderAll(); // IMMEDIATE render from verified fallback snapshot
+          fetchLiveData(false); // Non-blocking background sync with 8s AbortController
+        } catch (err) {
+          const main = document.querySelector('main');
+          if (main) {
+            main.innerHTML =
+              '<div class="surface-card" style="padding:24px; margin-top:24px; border-color:#e11d48;">' +
+                '<h2 class="font-display" style="margin:0 0 8px; color:#fb7185;">ОШИБКА ИНИЦИАЛИЗАЦИИ BGFL HUB</h2>' +
+                '<p style="margin:0; font-size:14px; color:#cbd5e1;">' + escapeHTML(err && err.message ? err.message : String(err)) + '</p>' +
+              '</div>';
+          }
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
